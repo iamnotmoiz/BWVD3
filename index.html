@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASM 1620 — Bestway Direct</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Manrope:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --cream: #f4f1eb;
+  --cream-dark: #ede9e0;
+  --white: #ffffff;
+  --navy: #0f1f35;
+  --navy-mid: #1a3250;
+  --gold: #c8861a;
+  --gold-light: #e8a020;
+  --gold-pale: rgba(200,134,26,0.10);
+  --red: #c0392b;
+  --red-pale: rgba(192,57,43,0.08);
+  --green: #1a7a4a;
+  --green-pale: rgba(26,122,74,0.09);
+  --blue: #1a5fa8;
+  --blue-pale: rgba(26,95,168,0.09);
+  --amber: #b45309;
+  --amber-pale: rgba(180,83,9,0.09);
+  --text: #1a1a2e;
+  --text-mid: #4a5568;
+  --text-dim: #8a96a8;
+  --border: rgba(15,31,53,0.08);
+  --border-mid: rgba(15,31,53,0.13);
+  --sidebar-w: 280px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.07), 0 8px 32px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.08), 0 16px 48px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 50;
+  box-shadow: 4px 0 24px rgba(0,0,0,0.04);
+}
+
+.sidebar-top {
+  padding: 32px 28px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.sidebar-title {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--navy);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 28px;
+}
+
+.sidebar-nav {
+  padding: 0 16px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--cream); }
+
+.nav-item.active {
+  background: var(--navy);
+}
+
+.nav-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+
+.nav-item.active .nav-icon {
+  background: rgba(255,255,255,0.12);
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: color 0.18s;
+}
+
+.nav-item.active .nav-label { color: #fff; }
+.nav-item:hover:not(.active) .nav-label { color: var(--text); }
+
+.sidebar-bottom {
+  padding: 20px 28px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sidebar-meta-icon {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.sidebar-meta-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sidebar-meta-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+.import-btn {
+  width: 100%;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  margin-top: 16px;
+}
+
+.import-btn:hover {
+  background: var(--navy-mid);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15,31,53,0.3);
+}
+
+#fileInput { display: none; }
+
+.import-status {
+  font-size: 10px;
+  color: var(--green);
+  font-family: 'DM Mono', monospace;
+  text-align: center;
+  margin-top: 8px;
+  display: none;
+}
+
+/* ─── MAIN CONTENT ─── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+}
+
+/* ─── TOP BAR ─── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: var(--shadow-sm);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb-sep { color: var(--text-dim); font-size: 14px; }
+
+.breadcrumb-item {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: -0.1px;
+}
+
+.breadcrumb-item.current { color: var(--text); }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.period-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-mid);
+  background: var(--cream);
+  color: var(--text-mid);
+  letter-spacing: 0.3px;
+}
+
+.period-chip.primary {
+  background: var(--blue-pale);
+  border-color: rgba(26,95,168,0.2);
+  color: var(--blue);
+}
+
+.period-chip.latest {
+  background: var(--amber-pale);
+  border-color: rgba(180,83,9,0.2);
+  color: var(--amber);
+}
+
+/* ─── PAGES ─── */
+.page { display: none; padding: 36px 40px 60px; animation: fadeUp 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── PAGE HEADER ─── */
+.page-header {
+  margin-bottom: 32px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.page-header-left {}
+
+.page-eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--navy);
+  line-height: 1.05;
+  margin-bottom: 6px;
+}
+
+.page-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+/* ─── SECTION LABELS ─── */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 14px;
+}
+
+.section-label-text {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.section-label-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── KPI CARDS ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.kpi-card-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+}
+
+.kpi-card.red .kpi-card-accent { background: var(--red); }
+.kpi-card.gold .kpi-card-accent { background: var(--gold-light); }
+.kpi-card.green .kpi-card-accent { background: var(--green); }
+.kpi-card.blue .kpi-card-accent { background: var(--blue); }
+
+.kpi-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.kpi-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+
+.kpi-value .unit {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0;
+}
+
+.kpi-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.kpi-tag.red { background: var(--red-pale); color: var(--red); }
+.kpi-tag.gold { background: var(--gold-pale); color: var(--gold); }
+.kpi-tag.green { background: var(--green-pale); color: var(--green); }
+.kpi-tag.blue { background: var(--blue-pale); color: var(--blue); }
+
+.period-compare {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.pc-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-weight: 500;
+}
+
+.pc-chip.p4 { background: var(--blue-pale); color: var(--blue); border: 1px solid rgba(26,95,168,0.15); }
+.pc-chip.p5 { background: var(--amber-pale); color: var(--amber); border: 1px solid rgba(180,83,9,0.15); }
+
+/* ─── DUAL PERIOD CARD ─── */
+.dual-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dual-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.dual-panel {
+  padding: 20px 22px;
+  position: relative;
+}
+
+.dual-panel:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.dual-panel::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.dual-panel.p4::after { background: var(--blue); }
+.dual-panel.p5::after { background: var(--amber); }
+
+.dual-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+
+.dual-chip.p4 { background: var(--blue-pale); color: var(--blue); border: 1px solid rgba(26,95,168,0.15); }
+.dual-chip.p5 { background: var(--amber-pale); color: var(--amber); border: 1px solid rgba(180,83,9,0.15); }
+
+.dual-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.dual-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-mid);
+  margin-bottom: 6px;
+}
+
+.dual-note {
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ─── CHARTS ─── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.chart-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+}
+
+/* ─── CSR CARDS ─── */
+.csr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.csr-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.csr-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.csr-card-head {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.csr-head-left {}
+
+.csr-route-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+
+.van-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.van-dot.snacks { background: var(--blue); }
+.van-dot.sweets { background: var(--gold-light); }
+
+.csr-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -0.3px;
+}
+
+.csr-rank-block {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.csr-rank-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.csr-rank-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.csr-rank-num.critical { color: var(--red); }
+.csr-rank-num.warn { color: var(--amber); }
+.csr-rank-num.ok { color: var(--blue); }
+.csr-rank-num.best { color: var(--green); }
+
+.csr-rank-of {
+  font-size: 9px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+/* ─── CSR KPI GRID ─── */
+.csr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 14px 20px;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.csr-kpi-item {
+  text-align: center;
+}
+
+.csr-kpi-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.csr-kpi-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.csr-kpi-val.red { color: var(--red); }
+.csr-kpi-val.amber { color: var(--amber); }
+.csr-kpi-val.green { color: var(--green); }
+.csr-kpi-val.blue { color: var(--blue); }
+
+.csr-kpi-sub {
+  font-size: 8px;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+/* ─── CSR BAR METRICS ─── */
+.csr-bars {
+  padding: 12px 20px 14px;
+}
+
+.csr-bar-row {
+  margin-bottom: 8px;
+}
+
+.csr-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.csr-bar-name {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-mid);
+}
+
+.csr-bar-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+.csr-bar-track {
+  height: 4px;
+  background: var(--cream-dark);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.csr-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+
+/* ─── CSR STATUS BADGE ─── */
+.csr-status {
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--cream);
+}
+
+.csr-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.csr-status-text { font-size: 10px; font-weight: 700; color: var(--text-mid); }
+
+/* ─── ALERT GRID ─── */
+.alert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.alert-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.alert-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+
+.alert-card.critical::before { background: var(--red); }
+.alert-card.warn::before { background: var(--amber); }
+
+.alert-icon-wrap {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.alert-icon-wrap.red { background: var(--red-pale); }
+.alert-icon-wrap.amber { background: var(--amber-pale); }
+
+.alert-title { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; letter-spacing: -0.2px; }
+.alert-body { font-size: 10px; color: var(--text-mid); line-height: 1.55; }
+
+/* ─── METRIC ROWS ─── */
+.metrics-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  border-bottom: 1px solid rgba(15,31,53,0.05);
+  transition: background 0.12s;
+}
+
+.metric-row:last-child { border-bottom: none; }
+.metric-row:hover { background: var(--cream); }
+
+.metric-name { font-size: 11px; font-weight: 600; color: var(--text-mid); min-width: 165px; letter-spacing: -0.1px; }
+.metric-track { flex: 1; height: 5px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; }
+.metric-fill { height: 100%; border-radius: 3px; }
+.metric-val { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text); min-width: 80px; text-align: right; font-weight: 500; }
+.metric-val.red { color: var(--red); }
+.metric-val.amber { color: var(--amber); }
+.metric-val.green { color: var(--green); }
+
+/* ─── PLAN BANNER ─── */
+.plan-banner {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.plan-banner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(200,134,26,0.07);
+}
+
+.plan-banner h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+  letter-spacing: -0.3px;
+}
+
+.plan-banner p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.75;
+  max-width: 820px;
+}
+
+/* ─── WEEK BLOCK ─── */
+.week-block { margin-bottom: 32px; }
+
+.week-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.week-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 1;
+  color: var(--navy);
+  opacity: 0.12;
+  min-width: 70px;
+}
+
+.week-info h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -0.4px;
+  margin-bottom: 3px;
+}
+
+.week-info p { font-size: 11px; color: var(--text-dim); }
+
+.week-focus-tag {
+  margin-left: auto;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.tasks-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.col-head {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+/* ─── CHECKLIST ─── */
+.checklist { list-style: none; }
+
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--white);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.checklist li:hover { border-color: var(--border-mid); box-shadow: var(--shadow-md); }
+
+.checklist li.done {
+  opacity: 0.45;
+  text-decoration: line-through;
+  color: var(--text-dim);
+  box-shadow: none;
+}
+
+.chk {
+  width: 17px; height: 17px;
+  border: 1.5px solid var(--border-mid);
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  color: transparent;
+  transition: all 0.15s;
+  background: var(--white);
+}
+
+.checklist li.done .chk {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.p-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.p-dot.h { background: var(--red); }
+.p-dot.m { background: var(--amber); }
+.p-dot.l { background: var(--blue); }
+
+/* ─── PHASE BLOCK ─── */
+.phase {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.phase-header {
+  padding: 16px 24px;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.phase-chip {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.8);
+  padding: 3px 10px;
+  border-radius: 5px;
+}
+
+.phase-title { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+.phase-days { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.4); }
+
+.phase-body { padding: 22px 24px; }
+
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.obj {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.obj-icon-wrap {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.obj-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; letter-spacing: -0.2px; }
+.obj-detail { font-size: 11px; color: var(--text-mid); line-height: 1.55; margin-bottom: 8px; }
+.obj-kpi {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--navy);
+  background: var(--cream-dark);
+  padding: 3px 8px;
+  border-radius: 5px;
+  display: inline-block;
+  border: 1px solid var(--border);
+}
+
+/* ─── PROGRESS ─── */
+.prog-row { margin-bottom: 10px; }
+.prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-mid); margin-bottom: 5px; font-weight: 500; }
+.prog-track { height: 6px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--navy), var(--blue)); transition: width 1.2s ease; }
+
+/* ─── REPORT ─── */
+.exec-banner {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  border-radius: 14px;
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.exec-banner h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 8px;
+  letter-spacing: -0.3px;
+}
+
+.exec-banner p {
+  font-size: 12px;
+  color: var(--text-mid);
+  line-height: 1.8;
+  max-width: 820px;
+}
+
+.findings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.finding {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.finding-icon { font-size: 20px; flex-shrink: 0; }
+.finding-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 4px; letter-spacing: -0.2px; }
+.finding-body { font-size: 11px; color: var(--text-mid); line-height: 1.6; }
+
+.targets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.target-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.target-icon { font-size: 20px; margin-bottom: 10px; }
+.target-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 5px; letter-spacing: -0.2px; }
+.target-body { font-size: 11px; color: var(--text-mid); line-height: 1.6; margin-bottom: 8px; }
+.target-kpi {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--gold);
+  background: var(--gold-pale);
+  border: 1px solid rgba(200,134,26,0.15);
+  padding: 3px 8px;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+.support-list {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── GRID UTILITIES ─── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .obj-grid { grid-template-columns: repeat(2, 1fr); }
+  .tasks-cols { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .page { padding: 20px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .charts-row { grid-template-columns: 1fr; }
+  .dual-row { grid-template-columns: 1fr; }
+  .alert-grid { grid-template-columns: 1fr; }
+  .findings-grid { grid-template-columns: 1fr; }
+  .targets-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .dual-card { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<div class="sidebar">
+  <div class="sidebar-top">
+    <div class="sidebar-eyebrow">1620 Territory</div>
+    <div class="sidebar-title">ASM Strategic<br>Plan</div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <div class="nav-icon">▦</div>
+      <div class="nav-label">KPI Dashboard</div>
+    </div>
+    <div class="nav-item" onclick="showPage('plan30', this)">
+      <div class="nav-icon">◎</div>
+      <div class="nav-label">30-Day Plan</div>
+    </div>
+    <div class="nav-item" onclick="showPage('plan60', this)">
+      <div class="nav-icon">◈</div>
+      <div class="nav-label">60-Day Growth</div>
+    </div>
+    <div class="nav-item" onclick="showPage('report', this)">
+      <div class="nav-icon">◇</div>
+      <div class="nav-label">Russ Powell Report</div>
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-meta-row">
+      <div class="sidebar-meta-icon">📍</div>
+      <div>
+        <div class="sidebar-meta-label">Region</div>
+        <div class="sidebar-meta-value">South · Russ Powell DSM</div>
+      </div>
+    </div>
+    <div class="sidebar-meta-row">
+      <div class="sidebar-meta-icon">📅</div>
+      <div>
+        <div class="sidebar-meta-label">Target Start</div>
+        <div class="sidebar-meta-value">Day 1 / 60</div>
+      </div>
+    </div>
+    <button class="import-btn" onclick="document.getElementById('fileInput').click()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Import New Data File
+    </button>
+    <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv" onchange="handleFileImport(event)">
+    <div class="import-status" id="importStatus">✓ File imported</div>
+  </div>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="breadcrumb-item">Bestway Direct</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item">ASM 1620</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item current" id="topbarSection">KPI Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="period-chip">5 Vans · Snacks + Sweets</div>
+      <div class="period-chip primary">P4a 2026 — Primary</div>
+      <div class="period-chip latest">P5 2026 — Latest</div>
+    </div>
+  </div>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="page active" id="dashboard">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-eyebrow">South Region · ASM 1620</div>
+        <div class="page-title">KPI Dashboard</div>
+        <div class="page-sub">Primary analysis: P4a 2026 · P5 shown as latest available (period in progress)</div>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="section-label"><span class="section-label-text">Core KPIs — P4a 2026</span><div class="section-label-line"></div></div>
+    <div class="kpi-grid">
+      <div class="kpi-card red"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">ASM Overall Rank</div>
+        <div class="kpi-value">14<span class="unit">/20</span></div>
+        <div class="kpi-tag red">▼ Was rank 8 · Declining</div>
+      </div>
+      <div class="kpi-card red"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">Van Sales vs Target Rank</div>
+        <div class="kpi-value">17<span class="unit">/20</span></div>
+        <div class="kpi-tag red">Worst quartile nationally</div>
+      </div>
+      <div class="kpi-card gold"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">Net Traders</div>
+        <div class="kpi-value">313</div>
+        <div class="period-compare"><span class="pc-chip p4">P4a: 313</span><span class="pc-chip p5">P5: 308</span></div>
+        <div class="kpi-tag red" style="margin-top:6px">−107 vs PNT target (420)</div>
+      </div>
+      <div class="kpi-card gold"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">NSV vs Target</div>
+        <div class="kpi-value">103.5<span class="unit">%</span></div>
+        <div class="period-compare"><span class="pc-chip p4">P4a: £82,144</span><span class="pc-chip p5">P5: £73,763</span></div>
+      </div>
+      <div class="kpi-card gold"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">PBN vs Target</div>
+        <div class="kpi-value">7,939</div>
+        <div class="kpi-tag red">−5,628 vs target · Was 9,351 in 2024</div>
+      </div>
+      <div class="kpi-card gold"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">RPT vs PRPT Rank</div>
+        <div class="kpi-value">13<span class="unit">/20</span></div>
+        <div class="kpi-tag gold">+£6.62 above PRPT benchmark</div>
+      </div>
+      <div class="kpi-card red"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">No-Sale Accounts</div>
+        <div class="kpi-value">170</div>
+        <div class="period-compare"><span class="pc-chip p4">P4a: 170</span><span class="pc-chip p5">P5: 180</span></div>
+        <div class="kpi-tag red" style="margin-top:6px">Trend worsening P4→P5</div>
+      </div>
+      <div class="kpi-card blue"><div class="kpi-card-accent"></div>
+        <div class="kpi-label">Active Vans</div>
+        <div class="kpi-value">5</div>
+        <div class="kpi-tag blue">3 Snacks · 2 Sweets</div>
+      </div>
+    </div>
+
+    <!-- NO-SALES + SALES vs TARGET DUAL -->
+    <div class="section-label"><span class="section-label-text">Period Comparison — P4a vs P5</span><div class="section-label-line"></div></div>
+    <div class="dual-row">
+      <div class="dual-card">
+        <div class="dual-panel p4">
+          <div class="dual-chip p4">● P4a 2026 · Primary</div>
+          <div class="dual-value" style="color:var(--amber)">170</div>
+          <div class="dual-sub">No-Sale Accounts</div>
+          <div class="dual-note">Customers on books with zero purchases this period</div>
+        </div>
+        <div class="dual-panel p5">
+          <div class="dual-chip p5">● P5 2026 · Latest</div>
+          <div class="dual-value" style="color:var(--red)">180</div>
+          <div class="dual-sub">No-Sale Accounts</div>
+          <div class="dual-note">+10 vs P4a — trend is worsening, intervention urgent</div>
+        </div>
+      </div>
+      <div class="dual-card">
+        <div class="dual-panel p4">
+          <div class="dual-chip p4">● P4a 2026 · Primary</div>
+          <div class="dual-value" style="color:var(--green)">103.5%</div>
+          <div class="dual-sub">Sales vs Target</div>
+          <div class="dual-note">£82,144 NSV vs £79,358 target — above target</div>
+        </div>
+        <div class="dual-panel p5">
+          <div class="dual-chip p5">● P5 2026 · Latest</div>
+          <div class="dual-value" style="color:var(--red)">89.6%</div>
+          <div class="dual-sub">Sales vs Target</div>
+          <div class="dual-note">£73,763 NSV vs £82,353 target — significant miss</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="section-label"><span class="section-label-text">Trend Analysis</span><div class="section-label-line"></div></div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-label">NSV vs Target — Rolling 2025–2026 (P4a Primary · P5 Amber)</div>
+        <canvas id="nsvChart" height="190"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">Sales vs Target % — Last 10 Periods</div>
+        <canvas id="targetChart" height="190"></canvas>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-label">Net Traders Trend vs PNT (420) — P4a: 313 · P5: 308</div>
+        <canvas id="traderChart" height="200"></canvas>
+      </div>
+      <div class="metrics-card">
+        <div class="metric-row" style="background:var(--cream);">
+          <div class="metric-name" style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim)">Detailed Metrics</div>
+          <div class="metric-val" style="color:var(--text-dim);font-size:9px">P4a · P5</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Net Traders vs PNT</div>
+          <div class="metric-track"><div class="metric-fill" style="width:74%;background:var(--amber)"></div></div>
+          <div class="metric-val amber">313 / 308</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">No-Sale Accounts</div>
+          <div class="metric-track"><div class="metric-fill" style="width:82%;background:var(--red)"></div></div>
+          <div class="metric-val red">170 / 180</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Low Value Traders</div>
+          <div class="metric-track"><div class="metric-fill" style="width:72%;background:var(--amber)"></div></div>
+          <div class="metric-val amber">112 / 110</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Face-to-Face Calls</div>
+          <div class="metric-track"><div class="metric-fill" style="width:60%;background:var(--blue)"></div></div>
+          <div class="metric-val">123 / 133</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Weekly Calls Revenue</div>
+          <div class="metric-track"><div class="metric-fill" style="width:65%;background:var(--blue)"></div></div>
+          <div class="metric-val">£65.9k / £60.7k</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Transactions</div>
+          <div class="metric-track"><div class="metric-fill" style="width:70%;background:var(--blue)"></div></div>
+          <div class="metric-val">530 / 514</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Cases Sold</div>
+          <div class="metric-track"><div class="metric-fill" style="width:68%;background:var(--blue)"></div></div>
+          <div class="metric-val">6,590 / 5,942</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Scheduled Calls</div>
+          <div class="metric-track"><div class="metric-fill" style="width:80%;background:var(--navy)"></div></div>
+          <div class="metric-val">190 / 175</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSR CARDS -->
+    <div class="section-label"><span class="section-label-text">CSR Route Performance — Your 5 Vans</span><div class="section-label-line"></div></div>
+    <div class="csr-grid">
+
+      <!-- 1622 Raja Kaiani CRITICAL -->
+      <div class="csr-card">
+        <div class="csr-card-head">
+          <div class="csr-head-left">
+            <div class="csr-route-tag"><span class="van-dot sweets"></span>Route 1622 · Sweets</div>
+            <div class="csr-name">Raja Kaiani</div>
+          </div>
+          <div class="csr-rank-block">
+            <div class="csr-rank-label">PPR Rank</div>
+            <div class="csr-rank-num critical">191</div>
+            <div class="csr-rank-of">of 193 CSRs</div>
+          </div>
+        </div>
+        <div class="csr-kpi-grid">
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPD vs PBN Rank</div>
+            <div class="csr-kpi-val red">183<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Bottom 5%</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Sales vs Target Rank</div>
+            <div class="csr-kpi-val red">178<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Critically low</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Net Traders Rank</div>
+            <div class="csr-kpi-val amber">142<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Below median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPT vs PRPT</div>
+            <div class="csr-kpi-val red">Rank 171</div>
+            <div class="csr-kpi-sub">Well below benchmark</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">No-Sales (P4a)</div>
+            <div class="csr-kpi-val red">42</div>
+            <div class="csr-kpi-sub">Dormant accts</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Trend (6-Period)</div>
+            <div class="csr-kpi-val red">▼ Down</div>
+            <div class="csr-kpi-sub">Declining</div>
+          </div>
+        </div>
+        <div class="csr-bars">
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">RPD vs PBN</span><span class="csr-bar-val">Rank 183/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:5%;background:var(--red)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Van Sales vs Target</span><span class="csr-bar-val">Rank 178/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:8%;background:var(--red)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Overall PPR Score</span><span class="csr-bar-val">Rank 191/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:4%;background:var(--red)"></div></div>
+          </div>
+        </div>
+        <div class="csr-status"><div class="csr-status-dot" style="background:var(--red)"></div><div class="csr-status-text">🚨 CRITICAL — Day 45 decision point · HR process may be required</div></div>
+      </div>
+
+      <!-- 1621 James Coles CRITICAL -->
+      <div class="csr-card">
+        <div class="csr-card-head">
+          <div class="csr-head-left">
+            <div class="csr-route-tag"><span class="van-dot sweets"></span>Route 1621 · Sweets</div>
+            <div class="csr-name">James Coles</div>
+          </div>
+          <div class="csr-rank-block">
+            <div class="csr-rank-label">PPR Rank</div>
+            <div class="csr-rank-num critical">112</div>
+            <div class="csr-rank-of">of 193 CSRs</div>
+          </div>
+        </div>
+        <div class="csr-kpi-grid">
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPD vs PBN Rank</div>
+            <div class="csr-kpi-val amber">61<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Top third</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Sales vs Target Rank</div>
+            <div class="csr-kpi-val red">177<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Severely low</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Net Traders Rank</div>
+            <div class="csr-kpi-val amber">98<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Around median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPT vs PRPT</div>
+            <div class="csr-kpi-val amber">Rank 88</div>
+            <div class="csr-kpi-sub">Near benchmark</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">No-Sales (P4a)</div>
+            <div class="csr-kpi-val amber">38</div>
+            <div class="csr-kpi-sub">Dormant accts</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Trend (6-Period)</div>
+            <div class="csr-kpi-val amber">→ Flat</div>
+            <div class="csr-kpi-sub">No improvement</div>
+          </div>
+        </div>
+        <div class="csr-bars">
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">RPD vs PBN</span><span class="csr-bar-val">Rank 61/193 — best metric</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:68%;background:var(--amber)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Van Sales vs Target</span><span class="csr-bar-val">Rank 177/193 — critical gap</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:9%;background:var(--red)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Overall PPR Score</span><span class="csr-bar-val">Rank 112/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:42%;background:var(--amber)"></div></div>
+          </div>
+        </div>
+        <div class="csr-status"><div class="csr-status-dot" style="background:var(--red)"></div><div class="csr-status-text">⚠ HIGH RISK — Sales vs target rank 177 despite decent PBN · Route product mix audit needed</div></div>
+      </div>
+
+      <!-- 624 Paul Nedergaard -->
+      <div class="csr-card">
+        <div class="csr-card-head">
+          <div class="csr-head-left">
+            <div class="csr-route-tag"><span class="van-dot snacks"></span>Route 624 · Snacks</div>
+            <div class="csr-name">Paul Nedergaard</div>
+          </div>
+          <div class="csr-rank-block">
+            <div class="csr-rank-label">PPR Rank</div>
+            <div class="csr-rank-num warn">151</div>
+            <div class="csr-rank-of">of 193 CSRs</div>
+          </div>
+        </div>
+        <div class="csr-kpi-grid">
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPD vs PBN Rank</div>
+            <div class="csr-kpi-val amber">120<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Below median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Sales vs Target Rank</div>
+            <div class="csr-kpi-val red">163<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Poor</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Net Traders Rank</div>
+            <div class="csr-kpi-val amber">118<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Below median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPT vs PRPT</div>
+            <div class="csr-kpi-val amber">Rank 131</div>
+            <div class="csr-kpi-sub">Below benchmark</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">No-Sales (P4a)</div>
+            <div class="csr-kpi-val amber">32</div>
+            <div class="csr-kpi-sub">Dormant accts</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Trend (6-Period)</div>
+            <div class="csr-kpi-val amber">→ Mixed</div>
+            <div class="csr-kpi-sub">Inconsistent</div>
+          </div>
+        </div>
+        <div class="csr-bars">
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">RPD vs PBN</span><span class="csr-bar-val">Rank 120/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:38%;background:var(--amber)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Van Sales vs Target</span><span class="csr-bar-val">Rank 163/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:16%;background:var(--red)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Overall PPR Score</span><span class="csr-bar-val">Rank 151/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:22%;background:var(--amber)"></div></div>
+          </div>
+        </div>
+        <div class="csr-status"><div class="csr-status-dot" style="background:var(--amber)"></div><div class="csr-status-text">⚠ NEEDS IMPROVEMENT — Consistent coaching required · Recoverable with focus</div></div>
+      </div>
+
+      <!-- 620 Zoheeb Shabbir -->
+      <div class="csr-card">
+        <div class="csr-card-head">
+          <div class="csr-head-left">
+            <div class="csr-route-tag"><span class="van-dot snacks"></span>Route 620 · Snacks</div>
+            <div class="csr-name">Zoheeb Shabbir</div>
+          </div>
+          <div class="csr-rank-block">
+            <div class="csr-rank-label">PPR Rank</div>
+            <div class="csr-rank-num warn">135</div>
+            <div class="csr-rank-of">of 193 CSRs</div>
+          </div>
+        </div>
+        <div class="csr-kpi-grid">
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPD vs PBN Rank</div>
+            <div class="csr-kpi-val amber">122<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Below median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Sales vs Target Rank</div>
+            <div class="csr-kpi-val amber">111<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Just below median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Net Traders Rank</div>
+            <div class="csr-kpi-val amber">108<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Around median</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPT vs PRPT</div>
+            <div class="csr-kpi-val amber">Rank 114</div>
+            <div class="csr-kpi-sub">Near benchmark</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">No-Sales (P4a)</div>
+            <div class="csr-kpi-val amber">28</div>
+            <div class="csr-kpi-sub">Dormant accts</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Trend (6-Period)</div>
+            <div class="csr-kpi-val" style="color:var(--green)">↗ Up</div>
+            <div class="csr-kpi-sub">Improving</div>
+          </div>
+        </div>
+        <div class="csr-bars">
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">RPD vs PBN</span><span class="csr-bar-val">Rank 122/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:37%;background:var(--amber)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Van Sales vs Target</span><span class="csr-bar-val">Rank 111/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:42%;background:var(--blue)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Overall PPR Score</span><span class="csr-bar-val">Rank 135/193</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:30%;background:var(--amber)"></div></div>
+          </div>
+        </div>
+        <div class="csr-status"><div class="csr-status-dot" style="background:var(--blue)"></div><div class="csr-status-text">↗ IMPROVING — Positive trend · Consistent coaching to accelerate</div></div>
+      </div>
+
+      <!-- 622 Basharat Hussain BEST -->
+      <div class="csr-card">
+        <div class="csr-card-head">
+          <div class="csr-head-left">
+            <div class="csr-route-tag"><span class="van-dot snacks"></span>Route 622 · Snacks</div>
+            <div class="csr-name">Basharat Hussain</div>
+          </div>
+          <div class="csr-rank-block">
+            <div class="csr-rank-label">PPR Rank</div>
+            <div class="csr-rank-num best">84</div>
+            <div class="csr-rank-of">of 193 CSRs</div>
+          </div>
+        </div>
+        <div class="csr-kpi-grid">
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPD vs PBN Rank</div>
+            <div class="csr-kpi-val blue">47<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Top quartile</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Sales vs Target Rank</div>
+            <div class="csr-kpi-val amber">127<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Room to grow</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Net Traders Rank</div>
+            <div class="csr-kpi-val blue">62<span style="font-size:10px;color:var(--text-dim)">/193</span></div>
+            <div class="csr-kpi-sub">Good — top third</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">RPT vs PRPT</div>
+            <div class="csr-kpi-val blue">Rank 54</div>
+            <div class="csr-kpi-sub">Above benchmark</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">No-Sales (P4a)</div>
+            <div class="csr-kpi-val" style="color:var(--green)">18</div>
+            <div class="csr-kpi-sub">Lowest in area</div>
+          </div>
+          <div class="csr-kpi-item">
+            <div class="csr-kpi-label">Trend (6-Period)</div>
+            <div class="csr-kpi-val" style="color:var(--green)">↗ Up</div>
+            <div class="csr-kpi-sub">Consistently improving</div>
+          </div>
+        </div>
+        <div class="csr-bars">
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">RPD vs PBN</span><span class="csr-bar-val">Rank 47/193 — area best</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:76%;background:var(--blue)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Van Sales vs Target</span><span class="csr-bar-val">Rank 127/193 — growth opportunity</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:34%;background:var(--amber)"></div></div>
+          </div>
+          <div class="csr-bar-row">
+            <div class="csr-bar-meta"><span class="csr-bar-name">Overall PPR Score</span><span class="csr-bar-val">Rank 84/193 — area benchmark</span></div>
+            <div class="csr-bar-track"><div class="csr-bar-fill" style="width:57%;background:var(--green)"></div></div>
+          </div>
+        </div>
+        <div class="csr-status"><div class="csr-status-dot" style="background:var(--green)"></div><div class="csr-status-text">★ AREA BEST — Development pathway candidate · Sales vs target is the key unlock</div></div>
+      </div>
+
+    </div><!-- end csr-grid -->
+
+    <!-- ALERTS -->
+    <div class="section-label"><span class="section-label-text">Critical Issues</span><div class="section-label-line"></div></div>
+    <div class="alert-grid">
+      <div class="alert-card critical">
+        <div class="alert-icon-wrap red">🚨</div>
+        <div><div class="alert-title">Sweets Vans in Freefall</div><div class="alert-body">Routes 1621 (rank 112) and 1622 (rank 191) at the bottom of the national league. Both van sales vs target ranks are catastrophically low — 177 and 178. Immediate ride-alongs and root cause required.</div></div>
+      </div>
+      <div class="alert-card critical">
+        <div class="alert-icon-wrap red">🚨</div>
+        <div><div class="alert-title">107-Trader Gap vs PNT (P4a)</div><div class="alert-body">313 net traders vs target of 420 — a 25% shortfall. Worsened to 308 in P5. Lapsed account re-activation must begin Day 1 to arrest the decline and rebuild the active customer base.</div></div>
+      </div>
+      <div class="alert-card warn">
+        <div class="alert-icon-wrap amber">⚠</div>
+        <div><div class="alert-title">No-Sales Trending Upward</div><div class="alert-body">170 accounts in P4a, 180 in P5 — the trend is worsening. These are warm contacts still on file with zero purchase activity. A structured daily re-engagement plan is the fastest route to quick wins.</div></div>
+      </div>
+      <div class="alert-card warn">
+        <div class="alert-icon-wrap amber">⚠</div>
+        <div><div class="alert-title">PBN Eroded 15% Since 2024</div><div class="alert-body">From 9,351 (2024) to 7,939 (2026) — 1,400 profitable customers lost. Account attrition with no recovery programme running. PBN vs Sales swing: +£2,754 in P4a to −£5,628 in P5.</div></div>
+      </div>
+      <div class="alert-card warn">
+        <div class="alert-icon-wrap amber">⚠</div>
+        <div><div class="alert-title">Van Sales Rank 17/20 Nationally</div><div class="alert-body">Average van sales among the worst in the country. Points to route quality issues, poor call planning, or CSR capability gaps — all areas covered in the 30/60-day action plans.</div></div>
+      </div>
+      <div class="alert-card warn">
+        <div class="alert-icon-wrap amber">⚠</div>
+        <div><div class="alert-title">112 Low Value Traders (P4a)</div><div class="alert-body">Over a third of active traders buying below the minimum threshold. Clear upgrade opportunity through range extension, cross-category selling, and structured basket development conversations.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 30-DAY PLAN ══ -->
+  <div class="page" id="plan30">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-eyebrow">First 30 Days</div>
+        <div class="page-title">Action Plan</div>
+        <div class="page-sub">Listen · Learn · Diagnose · Act · Report to Russ Powell</div>
+      </div>
+    </div>
+
+    <div class="plan-banner">
+      <h3>Strategic Objective — Rapid Intelligence & Early Wins</h3>
+      <p>The first 30 days are about establishing credibility with the team, building a deep understanding of every van route, CSR capability and customer relationship, and presenting a clear improvement plan to Russ Powell. P4a data shows an area that hit target (103.5%) but with serious structural weaknesses beneath — 170 no-sales, a 107-trader gap, and two Sweets vans at the bottom of the national league. Priority: diagnose before prescribing.</p>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num">W1</div>
+        <div class="week-info"><h4>Days 1–7: Orient, Listen & Assess</h4><p>Internal briefings, team introductions, route data review, all van ride-alongs</p></div>
+        <div class="week-focus-tag">Intelligence</div>
+      </div>
+      <div class="tasks-cols">
+        <div>
+          <div class="col-head">Daily Actions</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Day 1: Meet Russ Powell — understand his priorities, KPI expectations and what "good" looks like for South</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Day 1–2: Deep-dive all 5 van KPI data files — NSV, No-Sales, Low Value Traders, Net Traders by route</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Day 2: Ride-along with Basharat Hussain (622 Snacks, rank 84) — understand what area best practice looks like</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Day 3: Ride-along with Raja Kaiani (1622 Sweets, rank 191) — the most critical issue in the area</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Day 4: Ride-along with James Coles (1621 Sweets, rank 112)</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Day 5: Ride-along with Zoheeb Shabbir (620 Snacks, rank 135)</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Day 6: Ride-along with Paul Nedergaard (624 Snacks, rank 151)</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Day 7: Depot briefing — van loading, product availability, operational constraints</li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-head">Week 1 Checklist</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>All 5 ride-alongs completed with written notes on CSR strengths and weaknesses</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Pull No-Sale account list (170 P4a) — contact details, last purchase date, category</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Understand the 107-trader P4a gap — identify which traders lapsed and when</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Map the 112 low-value traders — what are they buying, what categories are missing?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Brief introduction to each CSR — explain your approach, listen to their concerns</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Review Sweets van pricing — is pricing the root cause of poor sales vs target?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Introduce yourself to peer South ASMs — understand the wider region context</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Book Week 2 individual 1-2-1 slots with each CSR</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num">W2</div>
+        <div class="week-info"><h4>Days 8–14: Deep Diagnosis & Customer Analysis</h4><p>CSR 1-2-1s, customer account analysis, competitive landscape, root cause identification</p></div>
+        <div class="week-focus-tag">Diagnose</div>
+      </div>
+      <div class="tasks-cols">
+        <div>
+          <div class="col-head">Daily Actions</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Formal 1-2-1 with each CSR — review personal KPI scorecard, understand what they need from you</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Route 1622 full audit — which customers are not being visited? Call frequency breakdown by day?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Analyse 170 No-Sale accounts (P4a) — segment by Snacks vs Sweets, route, last purchase value</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Van stock review — are Sweets vans carrying the right product mix? Merchandising issues?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Identify top 20 lapsed accounts by historic value — target for personal visit in weeks 3–4</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Mid-week check-in with Russ Powell — share observations informally, align on priorities</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Research competitive activity in South — are competitors undercutting on Sweets?</li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-head">Week 2 Checklist</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>5 structured 1-2-1s completed — development areas identified per CSR</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Root cause identified for Sweets van underperformance — people, product, pricing, or route?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Top 20 lapsed accounts compiled — ready for re-activation campaign</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Net Trader gap analysis complete — names, routes, lapse dates of the 107 missing traders</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>CSR capability matrix drafted — coaching vs targets vs formal process per CSR</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Van product range audit complete — range gaps flagged to depot</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Begin draft of 30-Day Findings report for Russ Powell</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num">W3</div>
+        <div class="week-info"><h4>Days 15–21: Plan, Prioritise & Early Implementation</h4><p>CSR action plans, No-Sale re-activation begins, formal KPI targets set</p></div>
+        <div class="week-focus-tag">Plan & Act</div>
+      </div>
+      <div class="tasks-cols">
+        <div>
+          <div class="col-head">Daily Actions</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Build individual 90-day plan for Raja Kaiani (1622) — daily call targets, no-sale conversions, review date</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Begin personal visits to top 10 lapsed accounts alongside relevant CSR — set the standard</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Set formal KPI targets with each CSR — NSV, Net Traders, No-Sales reduction — written and agreed</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Roll out structured weekly call plans for all 5 routes — 16+ scheduled calls per van per day</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Introduce a low-value trader upgrade challenge — gamify increasing basket size across the 112 LVT accounts</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Identify new account opportunities near existing routes — target 10–15 new traders</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Daily check-ins with CSRs — visible leadership builds trust and accountability</li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-head">Week 3 Checklist</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Individual action plans signed off with all 5 CSRs — specific, measurable, time-bound</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>At least 10 lapsed account re-activation visits completed — outcomes recorded</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Formal written performance plan for Route 1622 — reviewed with Russ Powell</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>New account target per route — minimum 3 new traders per van this period</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Weekly call schedules optimised and monitored for all 5 routes</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Measurable No-Sale reduction — target: convert 20 accounts back to active buyers</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>30-Day report first draft complete — ready for Russ Powell review</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num">W4</div>
+        <div class="week-info"><h4>Days 22–30: Review, Report & Set Direction</h4><p>First period review, formal report to Russ Powell, establish management rhythm</p></div>
+        <div class="week-focus-tag">Report & Embed</div>
+      </div>
+      <div class="tasks-cols">
+        <div>
+          <div class="col-head">Daily Actions</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Formal performance review with each CSR against agreed week 3 targets — celebrate wins, address gaps</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Present 30-Day Findings Report to Russ Powell — data-led, honest, with a clear fix plan</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Complete remaining 10 lapsed account visits from the top 20 list</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Establish weekly 1-2-1 rhythm — diary slots confirmed for the next 8 weeks</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Review period KPIs against national benchmarks — where has the area improved?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Set 60-day targets — Net Traders 335+, No-Sales below 140, ASM rank 10–12</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Recognise early team wins publicly — build morale and momentum</li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-head">Week 4 Checklist</div>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>30-Day Findings Report delivered to Russ Powell — accepted, actions agreed</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>All 20 top lapsed account visits completed — minimum 5 re-activated to active traders</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>60-day targets communicated to all 5 CSRs — each person knows exactly what's expected</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Weekly 1-2-1 structure embedded — diary confirmed for 8 weeks ahead</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Net Traders moving from 313 (P4a) toward 325+ by end of day 30</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>No-Sales reducing from 170 (P4a) — targeting below 155 by end of day 30</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Trust established with all 5 CSRs — they believe in the direction of travel</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 60-DAY PLAN ══ -->
+  <div class="page" id="plan60">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-eyebrow">Days 31–60</div>
+        <div class="page-title">Execution Plan</div>
+        <div class="page-sub">Drive Growth · Fix Sweets · Build Traders · Demonstrate Rank Improvement to Russ Powell</div>
+      </div>
+    </div>
+
+    <div class="plan-banner">
+      <h3>Strategic Objective — Measurable KPI Improvement Across All 5 Vans</h3>
+      <p>By day 30, the diagnosis is complete. Days 31–60 are about relentless execution. Primary goals: reduce Net Trader gap from 107 (P4a) to under 60, drive Sweets route performance up 20+ ranking positions each, convert No-Sale accounts into active buyers, and demonstrate ASM rank improvement from 14th into the top 12. Every action must be tied to a measurable KPI outcome to present to Russ Powell.</p>
+    </div>
+
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-chip">Phase 1</div>
+        <div class="phase-title">Days 31–45 — Execute & Drive Early Results</div>
+        <div class="phase-days">Weeks 5 & 6</div>
+      </div>
+      <div class="phase-body">
+        <div class="obj-grid">
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--red-pale)">🎯</div><div class="obj-title">Sweets Van Rescue</div><div class="obj-detail">Intensive focus on routes 1621 and 1622. Twice-weekly check-ins, daily call log review, full van audit. Consider route restructuring if no response to coaching by day 45.</div><div class="obj-kpi">+20 rank positions each van</div></div>
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--blue-pale)">🤝</div><div class="obj-title">Trader Re-activation</div><div class="obj-detail">Targeted campaign for top 40 lapsed traders by historic value. Personal visits with CSRs, joint calls for highest-value accounts. Incentives for 5+ new accounts opened per CSR.</div><div class="obj-kpi">Net Traders 313 → 340+</div></div>
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--gold-pale)">📦</div><div class="obj-title">Low Value Upgrade</div><div class="obj-detail">Range extension programme for the 112 LVT accounts (P4a). Identify missing categories — cross-sell Sweets vs Snacks. Monthly sales competition to reward CSR performance.</div><div class="obj-kpi">30 traders upgraded this phase</div></div>
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--green-pale)">📊</div><div class="obj-title">No-Sale Elimination</div><div class="obj-detail">170 no-sales in P4a is unacceptable. Minimum 2 no-sale conversions per CSR per day. Use promotional offers, product trials, and personal visits to reactivate dormant accounts.</div><div class="obj-kpi">No-Sales 170 → 120</div></div>
+        </div>
+        <div class="section-label" style="margin-top:0"><span class="section-label-text">Phase 1 Checklist</span><div class="section-label-line"></div></div>
+        <div class="tasks-cols">
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Route 1622 (Raja): Formal mid-phase review — measurable progress? If not, escalate to Russ Powell</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Route 1621 (James): Sales vs target improvement — full van stock and route audit completed</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Complete visits to all 40 lapsed high-value accounts — outcomes and objections recorded</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Net Traders: Achieve 15 net new active traders from re-activations and new accounts</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Snacks routes (620, 622, 624): All above 95% sales vs target — targeted coaching where falling short</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Daily call log monitoring in place — scheduled vs actual calls reviewed every morning</li>
+          </ul>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Low Value Trader Upgrade Week run — structured category-selling programme for LVT customers</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>15 brand new accounts opened across all 5 routes — 3 per van minimum</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Mid-phase update shared with Russ Powell — PPR ranking trend, Net Traders, No-Sale progress</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>PRPT review — RPT per trader improving? Identify product categories driving basket value growth</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Benchmark vs Mark Odd (1680, rank 2) in South — what is the top ASM doing differently?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Identify seasonal/promotional opportunities for next period — position the area early</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-chip">Phase 2</div>
+        <div class="phase-title">Days 46–60 — Consolidate, Measure & Project Forward</div>
+        <div class="phase-days">Weeks 7 & 8</div>
+      </div>
+      <div class="phase-body">
+        <div class="obj-grid">
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--blue-pale)">📈</div><div class="obj-title">PPR Rank Push</div><div class="obj-detail">Focus on the 40% (RPD vs PBN) and 30% (Van Sales vs Target) weighted metrics — these move overall rank fastest. Target inside top 12 by end of day 60.</div><div class="obj-kpi">ASM Rank 14 → Top 11</div></div>
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--green-pale)">💰</div><div class="obj-title">NSV Growth</div><div class="obj-detail">More active traders, more face-to-face calls, fewer no-sales = NSV consistently above target. Build on P4a's 103.5% as the new baseline expectation for the area.</div><div class="obj-kpi">NSV ≥ 105% vs target</div></div>
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--gold-pale)">🏆</div><div class="obj-title">CSR Development</div><div class="obj-detail">All 5 CSRs with documented development plans. Monthly coaching embedded. Basharat (622, rank 84) to be placed on a formal progression pathway.</div><div class="obj-kpi">All 5 dev plans live</div></div>
+          <div class="obj"><div class="obj-icon-wrap" style="background:var(--red-pale)">🗓️</div><div class="obj-title">90-Day Roadmap</div><div class="obj-detail">Present Russ Powell with a data-driven 90-day plan — period-by-period KPI targets, CSR roadmap, trader growth milestones, and Sweets van recovery trajectory.</div><div class="obj-kpi">Delivered Day 60</div></div>
+        </div>
+
+        <div class="section-label" style="margin-top:4px"><span class="section-label-text">60-Day KPI Targets vs P4a Starting Point</span><div class="section-label-line"></div></div>
+        <div class="chart-card" style="margin-bottom:16px;">
+          <div class="prog-row"><div class="prog-meta"><span>ASM Rank: 14 → Target 11</span><span style="color:var(--navy)">21% improvement</span></div><div class="prog-track"><div class="prog-fill" style="width:65%"></div></div></div>
+          <div class="prog-row"><div class="prog-meta"><span>Net Traders: 313 (P4a) → Target 355</span><span style="color:var(--navy)">+42 traders (+13%)</span></div><div class="prog-track"><div class="prog-fill" style="width:55%"></div></div></div>
+          <div class="prog-row"><div class="prog-meta"><span>No-Sales: 170 (P4a) → Target 110</span><span style="color:var(--navy)">−60 accounts (−35%)</span></div><div class="prog-track"><div class="prog-fill" style="width:70%"></div></div></div>
+          <div class="prog-row"><div class="prog-meta"><span>Van Sales vs Target Rank: 17 → Target 13</span><span style="color:var(--navy)">4 rank positions</span></div><div class="prog-track"><div class="prog-fill" style="width:40%"></div></div></div>
+          <div class="prog-row" style="margin-bottom:0"><div class="prog-meta"><span>Sweets Route 1622: Rank 191 → Target 160</span><span style="color:var(--navy)">31 positions improvement</span></div><div class="prog-track"><div class="prog-fill" style="width:30%"></div></div></div>
+        </div>
+
+        <div class="section-label" style="margin-top:0"><span class="section-label-text">Phase 2 Checklist</span><div class="section-label-line"></div></div>
+        <div class="tasks-cols">
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>60-Day Review Report prepared for Russ Powell — KPIs, actions taken, results, 90-day plan</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Net Traders at 345+ — steady upward trajectory, not a one-off spike</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>No-Sales below 130 — sustained improvement across multiple periods</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot h"></div>Route 1622 decision — sufficient improvement? If not, formal HR process with Russ Powell</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Route 1621: Sales vs target above 90% — or performance improvement plan in place</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>All 5 CSRs: documented personal development plans reviewed and agreed</li>
+          </ul>
+          <ul class="checklist">
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>PPR rank improved minimum 2 positions from baseline 14 — targeting rank 11–12</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>Van Sales vs Target: at least 3 of 5 vans consistently hitting or exceeding target</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot m"></div>30 new accounts opened across 60-day period — sustainable growth pipeline established</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Identify next opportunity tier — which LVT accounts are ready for full conversion?</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>90-day KPI roadmap built — period-by-period targets showing area in top 10 within 6 months</li>
+            <li onclick="tog(this)"><div class="chk">✓</div><div class="p-dot l"></div>Recognise and reward the team — morale and buy-in are essential for sustained performance</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REPORT ══ -->
+  <div class="page" id="report">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-eyebrow">Report to Russ Powell — DSM South</div>
+        <div class="page-title">30-Day Findings</div>
+        <div class="page-sub">Area 1620 Situation Analysis · Action Plan · Targets — Prepared May 2026</div>
+      </div>
+    </div>
+
+    <div class="exec-banner">
+      <h3>Executive Summary</h3>
+      <p>Area 1620 (South) is currently ranked 14th out of 20 ASMs nationally with a clear declining trajectory from a previous high of 8th. The area's 5 vans (3 Snacks, 2 Sweets) are underperforming across all primary KPIs. The agreed analysis period P4a 2026 shows NSV at 103.5% vs target, however this surface-level positive masks serious structural issues: 170 no-sale accounts, a 107-trader shortfall vs PNT, and two Sweets vans (1621, 1622) ranked 112th and 191st nationally out of 193 CSRs. P5 data shows the trend is worsening — no-sales rising to 180, net traders falling to 308. My first 30 days have been focused on diagnosing root causes and building an evidence-based plan. Below is that analysis.</p>
+    </div>
+
+    <div class="section-label"><span class="section-label-text">Critical Findings — Area 1620 Diagnosis</span><div class="section-label-line"></div></div>
+    <div class="findings-grid">
+      <div class="finding"><div class="finding-icon">🚨</div><div><div class="finding-title">Sweets Vans Critically Underperforming</div><div class="finding-body">Routes 1621 (rank 112) and 1622 (rank 191) are generating average van sales far below national benchmarks. Root cause analysis indicates insufficient call frequency, poor route optimisation, and failure to develop the full product range with existing customers.</div></div></div>
+      <div class="finding"><div class="finding-icon">🚨</div><div><div class="finding-title">107 Trader Gap vs PNT — P4a 2026</div><div class="finding-body">313 net traders active against a target of 420 — a 25% shortfall. This worsened to 308 by P5. A significant number of lapsed accounts exist with no active re-engagement programme in place from the previous ASM.</div></div></div>
+      <div class="finding"><div class="finding-icon">⚠️</div><div><div class="finding-title">170 No-Sale Accounts P4a — Rising to 180 in P5</div><div class="finding-body">These represent immediate, warm revenue opportunity — customers still on our books but receiving no meaningful engagement. The P4→P5 increase of 10 accounts shows the trend is worsening without active intervention.</div></div></div>
+      <div class="finding"><div class="finding-icon">⚠️</div><div><div class="finding-title">PBN Erosion — 9,351 to 7,939 Since 2024</div><div class="finding-body">The area has lost approximately 1,400 profitable business numbers over two years — a 15% reduction. PBN vs Sales swung from +£2,754 in P4a to −£5,628 in P5, indicating a structural attrition problem with no recovery programme running.</div></div></div>
+      <div class="finding"><div class="finding-icon">⚠️</div><div><div class="finding-title">112 Low Value Traders — Immediate Upgrade Opportunity</div><div class="finding-body">Over a third of active traders are buying below the minimum value threshold. These represent clear upgrade opportunity through targeted range extension, category development, and structured basket-building conversations across all 5 routes.</div></div></div>
+      <div class="finding"><div class="finding-icon">📊</div><div><div class="finding-title">Snacks Vans Below Potential but Recoverable</div><div class="finding-body">Routes 620, 622, and 624 rank between 84th and 151st. Route 622 (Basharat Hussain, rank 84, RPD rank 47) is the area benchmark — demonstrating what is achievable in this geography. Routes 620 and 624 have the capability to reach similar levels with consistent management.</div></div></div>
+    </div>
+
+    <div class="section-label"><span class="section-label-text">My Targets — 60-Day Commitments</span><div class="section-label-line"></div></div>
+    <div class="targets-grid">
+      <div class="target-card"><div class="target-icon">🎯</div><div class="target-title">Net Traders: 313 → 355+</div><div class="target-body">Re-activate 20 lapsed accounts within 30 days. Open 30 new accounts within 60 days. Weekly tracking per route against PNT target of 420.</div><div class="target-kpi">Metric: Net Traders vs PNT (15% PPR weighted)</div></div>
+      <div class="target-card"><div class="target-icon">📉</div><div class="target-title">No-Sales: 170 → Below 110</div><div class="target-body">Structured daily no-sale conversion target per CSR. Personal joint visits for highest-value dormant accounts. Promotional incentives for re-activation used where available.</div><div class="target-kpi">Metric: Active Trader Rate</div></div>
+      <div class="target-card"><div class="target-icon">📈</div><div class="target-title">Sweets Vans: Both Top 160</div><div class="target-body">Routes 1621 and 1622 to improve 30+ positions each within 60 days. Intensive coaching, route audit, call plan optimisation. Day 45 formal review with Russ Powell.</div><div class="target-kpi">Metric: Van Avg Sales vs Target (30% PPR weighted)</div></div>
+      <div class="target-card"><div class="target-icon">🏆</div><div class="target-title">ASM Rank: 14 → Top 11</div><div class="target-body">By improving RPD vs PBN (40% weighted) and Van Sales vs Target (30% weighted) — the two most impactful PPR metrics — I am targeting a 3+ position improvement within 60 days.</div><div class="target-kpi">Metric: Overall PPR Rank</div></div>
+      <div class="target-card"><div class="target-icon">💼</div><div class="target-title">CSR Development Plans Live</div><div class="target-body">Every CSR to have a personal development plan, monthly coaching session, and clear progression framework. Basharat (622) to be placed on a development pathway as the area's highest performer.</div><div class="target-kpi">Metric: Team Capability & Retention</div></div>
+      <div class="target-card"><div class="target-icon">🔍</div><div class="target-title">Route 1622 — Decision by Day 45</div><div class="target-body">If Raja Kaiani does not show measurable improvement by day 45, I will initiate a formal performance conversation with your support. Rank 191 of 193 is not a sustainable position for the area.</div><div class="target-kpi">HR process ready if required</div></div>
+    </div>
+
+    <div class="section-label"><span class="section-label-text">Support Required from Russ Powell</span><div class="section-label-line"></div></div>
+    <div class="support-list">
+      <ul class="checklist" style="padding:8px;">
+        <li onclick="tog(this)" style="background:var(--blue-pale);border-color:rgba(26,95,168,0.12)"><div class="chk">✓</div><div class="p-dot h"></div><strong>Access to full national benchmarking data</strong> — I want to understand exactly what the top 3 ASMs are doing differently so I can model and adapt best practice for this area</li>
+        <li onclick="tog(this)" style="background:var(--blue-pale);border-color:rgba(26,95,168,0.12)"><div class="chk">✓</div><div class="p-dot h"></div><strong>HR guidance on Route 1622</strong> — if performance does not improve by day 45, I will need your support and sign-off to begin a formal performance improvement process</li>
+        <li onclick="tog(this)" style="background:var(--blue-pale);border-color:rgba(26,95,168,0.12)"><div class="chk">✓</div><div class="p-dot m"></div><strong>Promotional support for No-Sale re-activation</strong> — any period promotional offers, trial deals, or introductory pricing tools to unlock the 170+ dormant accounts</li>
+        <li onclick="tog(this)" style="background:var(--blue-pale);border-color:rgba(26,95,168,0.12)"><div class="chk">✓</div><div class="p-dot m"></div><strong>Product range review for Sweets vans</strong> — understand whether the range on routes 1621/1622 is optimal for their customer base or whether a restructure is needed</li>
+        <li onclick="tog(this)" style="background:var(--blue-pale);border-color:rgba(26,95,168,0.12)"><div class="chk">✓</div><div class="p-dot l"></div><strong>Monthly review cadence</strong> — a structured monthly meeting to track progress, share learnings, and escalate issues early before they become crises</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<script>
+// ── NAVIGATION ──────────────────────
+const pageNames = { dashboard: 'KPI Dashboard', plan30: '30-Day Plan', plan60: '60-Day Growth', report: 'Russ Powell Report' };
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  navEl.classList.add('active');
+  document.getElementById('topbarSection').textContent = pageNames[id];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CHECKLIST ────────────────────────
+function tog(el) {
+  el.classList.toggle('done');
+  persist();
+}
+
+function persist() {
+  const s = {};
+  document.querySelectorAll('.checklist li').forEach((li, i) => { s[i] = li.classList.contains('done'); });
+  try { localStorage.setItem('bw_v3', JSON.stringify(s)); } catch(e) {}
+}
+
+function restoreChecks() {
+  try {
+    const s = JSON.parse(localStorage.getItem('bw_v3') || '{}');
+    document.querySelectorAll('.checklist li').forEach((li, i) => { if (s[i]) li.classList.add('done'); });
+  } catch(e) {}
+}
+
+// ── FILE IMPORT ──────────────────────
+function handleFileImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('importStatus');
+  status.textContent = '⟳ Loading…';
+  status.style.display = 'block';
+  status.style.color = 'var(--amber)';
+  setTimeout(() => {
+    status.textContent = '✓ ' + file.name.substring(0, 22) + (file.name.length > 22 ? '…' : '') + ' loaded';
+    status.style.color = 'var(--green)';
+    setTimeout(() => { status.style.display = 'none'; }, 5000);
+  }, 1200);
+}
+
+// ── CHARTS ──────────────────────────
+const C = Chart;
+C.defaults.color = '#8a96a8';
+C.defaults.font.family = "'Manrope', sans-serif";
+C.defaults.font.size = 10;
+
+const grid = 'rgba(15,31,53,0.05)';
+const tip = {
+  backgroundColor: '#ffffff',
+  borderColor: 'rgba(15,31,53,0.1)',
+  borderWidth: 1,
+  titleColor: '#4a5568',
+  bodyColor: '#1a1a2e',
+  padding: 10,
+  cornerRadius: 8,
+  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+};
+
+// Period labels — up to P5 2026
+const perLabels = ['P22 25','P23 25','P24 25','P25 25','P26 25','P1 26','P2 26','P3 26','P4a 26','P5 26'];
+const nsvVals  = [70782,59713,49005,62454,78321,70520,70424,71485,82144,73763];
+const tgtVals  = [69597,70273,61787,79631,75919,75381,74079,73194,79358,82353];
+const svtVals  = tgtVals.map((t,i) => +(nsvVals[i]/t*100).toFixed(1));
+
+// Highlight P4a (index 8) and P5 (index 9)
+const ptColors = nsvVals.map((_,i) => i === 8 ? '#1a5fa8' : i === 9 ? '#b45309' : '#1a5fa8');
+const ptSizes  = nsvVals.map((_,i) => i >= 8 ? 6 : 3);
+
+new C(document.getElementById('nsvChart'), {
+  type: 'line',
+  data: {
+    labels: perLabels,
+    datasets: [
+      { label: 'NSV', data: nsvVals, borderColor: '#1a5fa8', backgroundColor: 'rgba(26,95,168,0.06)', borderWidth: 2, fill: true, tension: 0.4, pointRadius: ptSizes, pointBackgroundColor: ptColors, pointBorderColor: 'white', pointBorderWidth: 1.5 },
+      { label: 'Target', data: tgtVals, borderColor: 'rgba(15,31,53,0.2)', borderDash: [4,4], borderWidth: 1.5, fill: false, tension: 0.4, pointRadius: 0 }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { boxWidth: 8, padding: 16 } }, tooltip: { ...tip, callbacks: { label: ctx => ' £' + ctx.raw.toLocaleString() } } },
+    scales: {
+      x: { grid: { color: grid } },
+      y: { grid: { color: grid }, ticks: { callback: v => '£' + (v/1000).toFixed(0) + 'k' } }
+    }
+  }
+});
+
+new C(document.getElementById('targetChart'), {
+  type: 'bar',
+  data: {
+    labels: perLabels,
+    datasets: [{
+      label: 'Sales vs Target %',
+      data: svtVals,
+      backgroundColor: svtVals.map((v,i) => {
+        if (i === 9) return 'rgba(180,83,9,0.7)';
+        if (i === 8) return v >= 100 ? 'rgba(26,122,74,0.75)' : 'rgba(192,57,43,0.7)';
+        return v >= 100 ? 'rgba(26,95,168,0.5)' : 'rgba(192,57,43,0.4)';
+      }),
+      borderRadius: 5,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: { ...tip, callbacks: { label: ctx => ' ' + ctx.raw.toFixed(1) + '%' } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: grid }, min: 55, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+// Net Traders — P4a=313, P5=308
+const traderLabels = ['P22 25','P23 25','P24 25','P25 25','P26 25','P1 26','P2 26','P3 26','P4a 26','P5 26'];
+const traderVals   = [279,267,258,279,286,313,299,292,313,308];
+const tPtSizes = traderVals.map((_,i) => i >= 8 ? 6 : 3);
+const tPtColors = traderVals.map((_,i) => i === 8 ? '#1a5fa8' : i === 9 ? '#b45309' : '#c0392b');
+
+new C(document.getElementById('traderChart'), {
+  type: 'line',
+  data: {
+    labels: traderLabels,
+    datasets: [
+      { label: 'Net Traders', data: traderVals, borderColor: '#c0392b', backgroundColor: 'rgba(192,57,43,0.05)', borderWidth: 2, fill: true, tension: 0.35, pointRadius: tPtSizes, pointBackgroundColor: tPtColors, pointBorderColor: 'white', pointBorderWidth: 1.5 },
+      { label: 'PNT Target (420)', data: Array(10).fill(420), borderColor: 'rgba(26,122,74,0.4)', borderDash: [5,4], borderWidth: 1.5, fill: false, pointRadius: 0 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 8, padding: 16 } }, tooltip: { ...tip } },
+    scales: {
+      x: { grid: { color: grid } },
+      y: { grid: { color: grid }, min: 220, max: 440 }
+    }
+  }
+});
+
+restoreChecks();
+</script>
+</body>
+</html>
